@@ -1170,6 +1170,11 @@ ISM_PAGE = r"""{% extends "base.html" %}
     <article class="ism-card reveal" data-delay="0.08">
       <h2>{{ ism.topic_title }}</h2>
       <p>{{ ism.topic }}</p>
+      <p style="margin-top:0.85rem;">
+        <a class="btn-pill primary" href="/static/presentations/ism-10min.html" target="_blank" rel="noopener">
+          <span>Open 10-minute slideshow</span>
+        </a>
+      </p>
     </article>
     <article class="ism-card reveal" data-delay="0.12" style="margin-top:0.85rem;">
       <h2>{{ ism.personal_title }}</h2>

@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Helping Pets Find and Keep a Home · ISM 10 min</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Fredoka:wght@500;600;700&family=Gluten:wght@700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f6f0e8;
+      --ink: #2b1c1e;
+      --muted: #7a5a5f;
+      --rose: #de5f93;
+      --rose-soft: #ed8eb3;
+      --rose-pale: #f7d4e2;
+      --red: #c64b52;
+      --brick: #b84a4a;
+      --brown: #2b1c1e;
+      --brown-mid: #4a3034;
+      --card: #ffffff;
+      --shadow: #ed8eb3;
+      --bar: #2b1c1e;
+      --left-stripe: #c64b52;
+      --font-display: "Gluten", "Fredoka", system-ui, sans-serif;
+      --font-round: "Fredoka", system-ui, sans-serif;
+      --font-body: "Arimo", "Segoe UI", sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: #1a1214;
+      color: var(--ink);
+      font-family: var(--font-body);
+      overflow: hidden;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    .stage {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      position: relative;
+      background: var(--cream);
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      padding: 5.2% 5.5% 7.5%;
+      background: var(--cream);
+    }
+    .slide.active { display: block; }
+
+    .slide.has-stripe::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 1.35%;
+      background: var(--left-stripe);
+    }
+
+    .dots {
+      position: absolute;
+      top: 4.2%;
+      left: 5.5%;
+      display: flex;
+      gap: 0.55rem;
+      z-index: 2;
+    }
+    .slide.has-stripe .dots { left: 6.8%; }
+    .dots span {
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 50%;
+      background: var(--rose-soft);
+      display: block;
+    }
+
+    .eyebrow-top {
+      position: absolute;
+      top: 4%;
+      left: 0; right: 0;
+      text-align: center;
+      font-size: clamp(10px, 1.15vw, 15px);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      z-index: 2;
+    }
+
+    .slide-num {
+      position: absolute;
+      top: 3.6%;
+      right: 4.5%;
+      z-index: 2;
+      min-width: 2.2rem;
+      height: 2.2rem;
+      padding: 0 0.55rem;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-round);
+      font-weight: 600;
+      font-size: clamp(12px, 1.25vw, 16px);
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-left {
+      position: absolute;
+      top: 3.8%;
+      left: 8.5%;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-round);
+      color: var(--rose);
+      font-weight: 600;
+      font-size: clamp(13px, 1.35vw, 18px);
+    }
+    .brand-left .mini-dots {
+      display: flex;
+      gap: 0.45rem;
+    }
+    .brand-left .mini-dots i {
+      width: 0.65rem;
+      height: 0.65rem;
+      border-radius: 50%;
+      background: var(--rose-soft);
+    }
+
+    .meta-top-right {
+      position: absolute;
+      top: 4.2%;
+      right: 5.5%;
+      font-size: clamp(10px, 1.1vw, 14px);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      z-index: 2;
+    }
+
+    .footer-bar {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 11.5%;
+      background: var(--bar);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 5.5%;
+      z-index: 3;
+    }
+    .footer-bar .name {
+      color: #fff;
+      font-family: var(--font-round);
+      font-weight: 600;
+      font-size: clamp(14px, 1.55vw, 22px);
+    }
+    .footer-bar .sub {
+      color: var(--rose-soft);
+      font-size: clamp(11px, 1.1vw, 15px);
+      margin-top: 0.15rem;
+    }
+
+    .footer-line {
+      position: absolute;
+      left: 5.5%;
+      right: 5.5%;
+      bottom: 3.8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(11px, 1.1vw, 14px);
+      color: var(--muted);
+      z-index: 2;
+    }
+    .footer-line .count {
+      color: var(--rose);
+      font-weight: 700;
+    }
+
+    .kicker {
+      font-size: clamp(11px, 1.15vw, 15px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--rose);
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+    }
+
+    h1.display {
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1.05;
+      font-size: clamp(28px, 4.6vw, 64px);
+      letter-spacing: -0.01em;
+    }
+    h1.display .rose { color: var(--rose); }
+    h1.display .ink { color: var(--ink); }
+
+    h2.display {
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1.12;
+      font-size: clamp(24px, 3.4vw, 46px);
+      color: var(--rose);
+      max-width: 18ch;
+    }
+
+    .serif-note {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--rose);
+      font-size: clamp(14px, 1.45vw, 20px);
+    }
+    .serif-note.muted { color: var(--muted); }
+
+    .photo-frame {
+      border-radius: 1.1rem;
+      overflow: hidden;
+      border: 3px solid var(--rose);
+      box-shadow: 10px 10px 0 var(--shadow);
+      background: #fff;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 1.1rem;
+      box-shadow: 8px 8px 0 var(--shadow);
+      border: 2px solid transparent;
+      padding: 1.35rem 1.2rem 1.2rem;
+      position: relative;
+    }
+    .card.bordered {
+      border-color: var(--rose);
+      box-shadow: 8px 8px 0 var(--shadow);
+    }
+    .card.pink-fill {
+      background: var(--rose-pale);
+    }
+    .card .pill {
+      position: absolute;
+      top: -0.7rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-round);
+      font-weight: 600;
+      font-size: clamp(11px, 1.1vw, 14px);
+      padding: 0.18rem 0.7rem;
+      border-radius: 999px;
+    }
+    .card h3 {
+      font-family: var(--font-display);
+      color: var(--rose);
+      font-size: clamp(18px, 2vw, 28px);
+      text-align: center;
+      margin-top: 0.35rem;
+    }
+    .card p {
+      text-align: center;
+      color: var(--muted);
+      font-size: clamp(12px, 1.2vw, 16px);
+      margin-top: 0.25rem;
+    }
+    .card h3.left, .card p.left { text-align: left; }
+    .card .label {
+      color: var(--rose);
+      font-size: clamp(11px, 1.1vw, 14px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+    .card .title {
+      font-family: var(--font-display);
+      color: var(--ink);
+      font-size: clamp(16px, 1.7vw, 24px);
+    }
+    .card .desc {
+      color: var(--muted);
+      font-size: clamp(12px, 1.2vw, 16px);
+      margin-top: 0.2rem;
+    }
+
+    .stat {
+      border-radius: 1.15rem;
+      padding: 1.4rem 1rem 1.2rem;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.08);
+    }
+    .stat .value {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.6vw, 52px);
+      line-height: 1;
+    }
+    .stat .label {
+      font-size: clamp(12px, 1.15vw, 16px);
+      opacity: 0.95;
+      margin-top: 1.2rem;
+      line-height: 1.25;
+    }
+    .stat.a { background: var(--brick); }
+    .stat.b { background: var(--rose); }
+    .stat.c { background: var(--brown); }
+    .stat.d { background: #8e2f4a; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4rem;
+      margin-top: 2.2rem;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.1rem;
+      margin-top: 1.6rem;
+      height: 52%;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .title-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      height: 100%;
+      align-items: center;
+      padding-bottom: 8%;
+    }
+    .title-layout .photo-frame {
+      aspect-ratio: 1 / 1.05;
+      max-height: 72%;
+      justify-self: end;
+      width: min(100%, 22rem);
+    }
+
+    .split-photo {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.6rem;
+      margin-top: 1.2rem;
+      align-items: stretch;
+      height: calc(100% - 6.5rem);
+    }
+    .split-photo .photo-frame { height: 100%; }
+    .stack-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .stack-cards .card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: 1.35rem;
+    }
+
+    .vs-wrap {
+      position: relative;
+      margin-top: 1.2rem;
+    }
+    .vs-wrap .grid-2 { gap: 2rem; }
+    .vs-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 50%;
+      background: var(--brown);
+      color: #fff;
+      font-family: var(--font-round);
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+    }
+    .tool-card .photo-frame {
+      height: 9.5rem;
+      margin-bottom: 0.85rem;
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+
+    .callout {
+      margin-top: 1.4rem;
+      background: #fff;
+      border: 2px solid var(--rose);
+      box-shadow: 8px 8px 0 var(--shadow);
+      border-radius: 1.1rem;
+      padding: 1.35rem 1.5rem;
+      font-family: var(--font-display);
+      font-size: clamp(18px, 2.2vw, 30px);
+      color: var(--ink);
+      line-height: 1.25;
+      max-width: 34ch;
+    }
+
+    .bullet-list {
+      margin-top: 1.4rem;
+      display: grid;
+      gap: 0.9rem;
+      max-width: 48rem;
+    }
+    .bullet-list .item {
+      background: #fff;
+      border-radius: 1rem;
+      box-shadow: 6px 6px 0 var(--shadow);
+      padding: 1rem 1.2rem;
+    }
+    .bullet-list .item strong {
+      font-family: var(--font-display);
+      color: var(--rose);
+      font-size: clamp(16px, 1.6vw, 22px);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    .bullet-list .item span {
+      color: var(--muted);
+      font-size: clamp(13px, 1.2vw, 16px);
+      line-height: 1.35;
+    }
+
+    .expert-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+      margin-top: 1.5rem;
+    }
+    .expert-grid .card {
+      min-height: 12rem;
+      padding: 1.5rem;
+    }
+    .expert-grid .school {
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 0.35rem;
+      font-size: clamp(15px, 1.4vw, 18px);
+    }
+    .expert-grid .status {
+      color: var(--muted);
+      font-size: clamp(12px, 1.15vw, 15px);
+      margin-top: 0.2rem;
+    }
+    .expert-grid .ask {
+      margin-top: 1rem;
+      color: var(--brown-mid);
+      font-size: clamp(13px, 1.2vw, 16px);
+      line-height: 1.4;
+    }
+
+    .hud {
+      position: fixed;
+      left: 50%;
+      bottom: 1rem;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      gap: 0.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    body.show-chrome .hud {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .hud button {
+      border: none;
+      background: rgba(43, 28, 30, 0.92);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+    }
+    .hint {
+      position: fixed;
+      left: 50%;
+      bottom: 3.4rem;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.7);
+      background: rgba(43, 28, 30, 0.75);
+      font-size: 12px;
+      z-index: 50;
+      pointer-events: none;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.25s;
+      white-space: nowrap;
+    }
+    body.show-chrome .hint { opacity: 1; }
+
+    @media (max-width: 700px) {
+      .grid-4 { grid-template-columns: 1fr 1fr; height: auto; }
+      .grid-3, .grid-2, .title-layout, .split-photo, .expert-grid {
+        grid-template-columns: 1fr;
+      }
+      .vs-dot { display: none; }
+      h2.display { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <div class="stage" id="stage">
+
+      <!-- 01 TITLE -->
+      <section class="slide has-stripe active" data-slide="1">
+        <div class="dots"><span></span><span></span></div>
+        <div class="meta-top-right">ISM · Animal cognition</div>
+        <div class="title-layout">
+          <div>
+            <p class="serif-note">Research findings &amp; original-work direction</p>
+            <h1 class="display" style="margin-top:0.7rem">
+              <span class="rose">Helping Pets</span><br />
+              <span class="ink">Find and Keep</span><br />
+              <span class="rose">a Home</span>
+            </h1>
+            <p style="margin-top:1rem;color:var(--muted);font-size:clamp(13px,1.25vw,17px)">
+              Behavior · matching · re-sheltering
+            </p>
+          </div>
+          <div class="photo-frame">
+            <img src="photo-title-cat.png" alt="Cat with flower hat" />
+          </div>
+        </div>
+        <div class="footer-bar">
+          <div class="name">Shruthika Omkumar</div>
+          <div class="sub">Independent Study Mentorship · December 2026</div>
+        </div>
+      </section>
+
+      <!-- 02 ONE IDEA -->
+      <section class="slide" data-slide="2">
+        <div class="dots"><span></span><span></span></div>
+        <div class="eyebrow-top">Frame</div>
+        <div class="slide-num">02</div>
+        <p class="kicker" style="margin-top:2.2rem">One idea</p>
+        <h2 class="display">Stress behavior ≠ personality.</h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="pill">01</span>
+            <h3>Observe</h3>
+            <p>actions</p>
+          </div>
+          <div class="card">
+            <span class="pill">02</span>
+            <h3>Context</h3>
+            <p>history</p>
+          </div>
+          <div class="card">
+            <span class="pill">03</span>
+            <h3>Apply</h3>
+            <p>better tools</p>
+          </div>
+        </div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">02 / 14</span>
+        </div>
+      </section>
+
+      <!-- 03 LITERATURE -->
+      <section class="slide" data-slide="3">
+        <div class="dots"><span></span><span></span></div>
+        <div class="eyebrow-top">Findings</div>
+        <div class="slide-num">03</div>
+        <p class="kicker" style="margin-top:2.2rem">Literature</p>
+        <h2 class="display">What the studies make visible.</h2>
+        <div class="grid-4">
+          <div class="stat a"><div class="value">11.7%</div><div class="label">returned after adoption</div></div>
+          <div class="stat b"><div class="value">#1</div><div class="label">short-term return = behavior</div></div>
+          <div class="stat c"><div class="value">119d</div><div class="label">if labeled unapproachable</div></div>
+          <div class="stat d"><div class="value">~2×</div><div class="label">adoption with enrichment</div></div>
+        </div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">03 / 14</span>
+        </div>
+      </section>
+
+      <!-- 04 NARROWED FOCUS -->
+      <section class="slide" data-slide="4">
+        <div class="dots"><span></span><span></span></div>
+        <div class="eyebrow-top">Focus</div>
+        <div class="slide-num">04</div>
+        <p class="kicker" style="margin-top:2.2rem">Narrowed question</p>
+        <h2 class="display">How behavior affects re-sheltering.</h2>
+        <div class="callout">
+          Observed actions + history → better placement → fewer returns.
+        </div>
+        <div class="grid-2" style="margin-top:1.4rem">
+          <div class="card bordered">
+            <div class="label">Lead</div>
+            <div class="title">Behavior → returns</div>
+            <div class="desc">Closest to cognition research; where field data lives</div>
+          </div>
+          <div class="card pink-fill bordered">
+            <div class="label">Parallel</div>
+            <div class="title">Microchip = identity</div>
+            <div class="desc">Different job after placement—not the thesis</div>
+          </div>
+        </div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">04 / 14</span>
+        </div>
+      </section>
+
+      <!-- 05 METHOD -->
+      <section class="slide" data-slide="5">
+        <div class="dots"><span></span><span></span></div>
+        <div class="eyebrow-top">Method</div>
+        <div class="slide-num">05</div>
+        <p class="kicker" style="margin-top:2.2rem">Field lesson</p>
+        <h2 class="display">Watch first. Interpret later.</h2>
+        <div class="split-photo">
+          <div class="photo-frame">
+            <img src="photo-method-dog.png" alt="Dog observed in kennel" />
+          </div>
+          <div class="stack-cards">
+            <div class="card bordered">
+              <h3 class="left">Record</h3>
+              <p class="left">approach · hide time · posture</p>
+            </div>
+            <div class="card bordered">
+              <h3 class="left">Don’t invent</h3>
+              <p class="left">memory · emotion · personality</p>
+            </div>
+          </div>
+        </div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">05 / 14</span>
+        </div>
+      </section>
+
+      <!-- 06 FIELD VISIT -->
+      <section class="slide" data-slide="6">
+        <div class="brand-left">
+          <span class="mini-dots"><i></i><i></i></span>
+          Paws For Causes
+        </div>
+        <div class="eyebrow-top">Field visit</div>
+        <div class="slide-num">06</div>
+        <p class="kicker" style="margin-top:2.4rem">Plano Animal Shelter</p>
+        <h2 class="display">Re-sheltering needs history.</h2>
+        <div class="split-photo">
+          <div class="photo-frame">
+            <img src="photo-shelter-kitten.png" alt="Kitten at shelter" />
+          </div>
+          <div class="stack-cards">
+            <div class="card bordered">
+              <h3 class="left">History</h3>
+              <p class="left">return / transfer?</p>
+            </div>
+            <div class="card bordered">
+              <h3 class="left">Timing</h3>
+              <p class="left">intake → later</p>
+            </div>
+            <div class="card bordered">
+              <h3 class="left">Notes</h3>
+              <p class="left">timed + staff</p>
+            </div>
+          </div>
+        </div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">06 / 14</span>
+        </div>
+      </section>
+
+      <!-- 07 WHAT YOU SAW -->
+      <section class="slide" data-slide="7">
+        <div class="brand-left">
+          <span class="mini-dots"><i></i><i></i></span>
+          Paws For Causes
+        </div>
+        <div class="eyebrow-top">Field data</div>
+        <div class="slide-num">07</div>
+        <p class="kicker" style="margin-top:2.4rem">New since 5-min talk</p>
+        <h2 class="display">Real animals. Real reactions.</h2>
+        <div class="split-photo" style="height:calc(100% - 7.5rem);margin-top:0.9rem;align-items:stretch">
+          <div class="bullet-list" style="margin-top:0;gap:0.65rem">
+            <div class="item" style="padding:0.75rem 1rem">
+              <strong>Reaction ≠ disposition</strong>
+              <span>Animals that hid or froze at first contact often looked different after settling time.</span>
+            </div>
+            <div class="item" style="padding:0.75rem 1rem">
+              <strong>History changes the read</strong>
+              <span>Return/transfer records and intake timing change how the same behaviors should be read.</span>
+            </div>
+            <div class="item" style="padding:0.75rem 1rem">
+              <strong>Timed notes vs labels</strong>
+              <span>Approach/hide timing vs kennel notes showed where short labels oversimplified the animal.</span>
+            </div>
+          </div>
+          <div class="photo-frame" style="height:100%;max-height:100%">
+            <img src="photo-shelter-kitten.png" alt="Shelter kitten observed in the field" />
+          </div>
+        </div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">07 / 14</span>
+        </div>
+      </section>
+
+      <!-- 08 BRIDGE -->
+      <section class="slide" data-slide="8">
+        <div class="dots"><span></span><span></span></div>
+        <div class="eyebrow-top">Argument</div>
+        <div class="slide-num">08</div>
+        <p class="kicker" style="margin-top:2.2rem">Causal path</p>
+        <h2 class="display">Behavior → mismatch → return.</h2>
+        <div class="grid-3" style="margin-top:2rem">
+          <div class="card">
+            <span class="pill">01</span>
+            <h3>Misread</h3>
+            <p>stress labeled as temperament</p>
+          </div>
+          <div class="card">
+            <span class="pill">02</span>
+            <h3>Mismatch</h3>
+            <p>lifestyle vs animal needs</p>
+          </div>
+          <div class="card">
+            <span class="pill">03</span>
+            <h3>Return</h3>
+            <p>re-sheltering risk rises</p>
+          </div>
+        </div>
+        <p class="serif-note muted" style="margin-top:1.8rem">
+          Intervention point: better observation + matching before placement.
+        </p>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">08 / 14</span>
+        </div>
+      </section>
+
+      <!-- 09 EXPERTS -->
+      <section class="slide" data-slide="9">
+        <div class="dots"><span></span><span></span></div>
+        <div class="eyebrow-top">Next steps</div>
+        <div class="slide-num">09</div>
+        <p class="kicker" style="margin-top:2.2rem">Expert interviews</p>
+        <h2 class="display">Pressure-test the focus.</h2>
+        <div class="expert-grid">
+          <div class="card bordered">
+            <div class="label">Interview 1</div>
+            <h3 class="left" style="text-align:left">Professor Berkow</h3>
+            <div class="school">University of Colorado</div>
+            <div class="status">Retired · scheduled</div>
+            <p class="ask">How do academic behavior frameworks translate to shelter intake and return decisions?</p>
+          </div>
+          <div class="card bordered pink-fill">
+            <div class="label">Interview 2</div>
+            <h3 class="left" style="text-align:left">Dr. Houpt</h3>
+            <div class="school">Cornell University</div>
+            <div class="status">Retired · scheduled</div>
+            <p class="ask">Which observation protocols best predict adoption success vs. return?</p>
+          </div>
+        </div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">09 / 14</span>
+        </div>
+      </section>
+
+      <!-- 10 QUESTIONS -->
+      <section class="slide" data-slide="10">
+        <div class="dots"><span></span><span></span></div>
+        <div class="eyebrow-top">Interviews</div>
+        <div class="slide-num">10</div>
+        <p class="kicker" style="margin-top:2.2rem">What I’ll ask</p>
+        <h2 class="display">Three questions.</h2>
+        <div class="bullet-list">
+          <div class="item">
+            <strong>01 · Misreads</strong>
+            <span>Which intake behaviors most often get misread as personality—and how would you correct that?</span>
+          </div>
+          <div class="item">
+            <strong>02 · Return cases</strong>
+            <span>What history and timing data should every return case include before another placement?</span>
+          </div>
+          <div class="item">
+            <strong>03 · Minimal tool</strong>
+            <span>If you designed a minimal matching tool for shelters, what three inputs would you require?</span>
+          </div>
+        </div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">10 / 14</span>
+        </div>
+      </section>
+
+      <!-- 11 TWO TOOLS -->
+      <section class="slide" data-slide="11">
+        <div class="brand-left">
+          <span class="mini-dots"><i></i><i></i></span>
+          Paws For Causes
+        </div>
+        <div class="eyebrow-top">Original work</div>
+        <div class="slide-num">11</div>
+        <p class="kicker" style="margin-top:2.4rem">Two tools</p>
+        <h2 class="display">Same goal. Different jobs.</h2>
+        <div class="vs-wrap">
+          <div class="vs-dot">vs</div>
+          <div class="grid-2">
+            <div class="card bordered tool-card">
+              <div class="photo-frame">
+                <img src="photo-match-dog.png" alt="Dog for matching" />
+              </div>
+              <div class="label">A · Match</div>
+              <div class="title">Fit before placement</div>
+              <div class="desc">Lifestyle vs animal needs</div>
+            </div>
+            <div class="card bordered pink-fill tool-card">
+              <div class="photo-frame">
+                <img src="photo-chip-cat.png" alt="Cat for microchip identity" />
+              </div>
+              <div class="label">B · Chip</div>
+              <div class="title">Identity after placement</div>
+              <div class="desc">Lost pet → owner again</div>
+            </div>
+          </div>
+        </div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">11 / 14</span>
+        </div>
+      </section>
+
+      <!-- 12 MATCHING -->
+      <section class="slide" data-slide="12">
+        <div class="brand-left">
+          <span class="mini-dots"><i></i><i></i></span>
+          Paws For Causes
+        </div>
+        <div class="eyebrow-top">Approach A</div>
+        <div class="slide-num">12</div>
+        <p class="kicker" style="margin-top:2.4rem">Matching</p>
+        <h2 class="display">Inputs in. Honest output out.</h2>
+        <div class="grid-2" style="margin-top:1.8rem">
+          <div class="card bordered">
+            <div class="label">Adopter</div>
+            <div class="title">Energy · time · home</div>
+          </div>
+          <div class="card bordered">
+            <div class="label">Animal</div>
+            <div class="title">Needs · history · notes</div>
+          </div>
+        </div>
+        <div class="callout" style="max-width:28ch">Output: match + unknowns</div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">12 / 14</span>
+        </div>
+      </section>
+
+      <!-- 13 DIRECTION -->
+      <section class="slide" data-slide="13">
+        <div class="brand-left">
+          <span class="mini-dots"><i></i><i></i></span>
+          Paws For Causes
+        </div>
+        <div class="eyebrow-top">Direction</div>
+        <div class="slide-num">13</div>
+        <p class="kicker" style="margin-top:2.4rem">Lead with matching</p>
+        <h2 class="display">Separate the problems.</h2>
+        <div class="split-photo" style="height:auto;margin-top:1.4rem;align-items:center">
+          <div>
+            <div class="bullet-list">
+              <div class="item">
+                <strong>Matching = fit</strong>
+                <span>Closest to cognition · behavior notes · fewer returns</span>
+              </div>
+              <div class="item">
+                <strong>Microchip = identity</strong>
+                <span>Policy stays parallel · two tools, two jobs</span>
+              </div>
+            </div>
+          </div>
+          <div class="photo-frame" style="height:16rem">
+            <img src="photo-direction.png" alt="Shelter animals" />
+          </div>
+        </div>
+        <div class="footer-line">
+          <span>Animal cognition · original work</span>
+          <span class="count">13 / 14</span>
+        </div>
+      </section>
+
+      <!-- 14 CLOSE -->
+      <section class="slide has-stripe" data-slide="14">
+        <div class="dots"><span></span><span></span></div>
+        <div class="title-layout">
+          <div>
+            <h1 class="display">
+              <span class="ink">Realistic tools beat</span><br />
+              <span class="rose">single-fix promises.</span>
+            </h1>
+            <p class="serif-note muted" style="margin-top:1rem;max-width:28ch">
+              Better behavior questions before adoption. Clearer notes so pets stay home.
+            </p>
+          </div>
+          <div class="photo-frame">
+            <img src="photo-close-kitten.png" alt="Sleeping kitten" />
+          </div>
+        </div>
+        <div class="footer-bar">
+          <div class="name">Shruthika Omkumar</div>
+          <div class="sub">Gourkow &amp; Fraser · Kry &amp; Casey · Jacobson · Mundschau &amp; Suchak · Brown &amp; Stephan · Field: Plano · Experts: Berkow · Houpt</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="hint">← → or click · F fullscreen</div>
+  <div class="hud">
+    <button type="button" id="prevBtn" aria-label="Previous slide">Prev</button>
+    <button type="button" id="nextBtn" aria-label="Next slide">Next</button>
+    <button type="button" id="fullBtn" aria-label="Fullscreen">Full</button>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      let index = 0;
+
+      function show(i) {
+        index = Math.max(0, Math.min(slides.length - 1, i));
+        slides.forEach((s, n) => s.classList.toggle("active", n === index));
+        history.replaceState(null, "", "#" + (index + 1));
+      }
+
+      function next() { show(index + 1); }
+      function prev() { show(index - 1); }
+
+      document.getElementById("nextBtn").addEventListener("click", next);
+      document.getElementById("prevBtn").addEventListener("click", prev);
+      document.getElementById("fullBtn").addEventListener("click", () => {
+        const el = document.documentElement;
+        if (!document.fullscreenElement) el.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) {
+          e.preventDefault();
+          next();
+        } else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) {
+          e.preventDefault();
+          prev();
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          show(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          show(slides.length - 1);
+        } else if (e.key.toLowerCase() === "f") {
+          document.getElementById("fullBtn").click();
+        }
+      });
+
+      document.getElementById("stage").addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        if (e.clientX - rect.left > rect.width * 0.35) next();
+        else prev();
+      });
+
+      const fromHash = parseInt(location.hash.replace("#", ""), 10);
+      show(Number.isFinite(fromHash) && fromHash > 0 ? fromHash - 1 : 0);
+
+      let chromeTimer;
+      function flashChrome() {
+        document.body.classList.add("show-chrome");
+        clearTimeout(chromeTimer);
+        chromeTimer = setTimeout(() => {
+          document.body.classList.remove("show-chrome");
+        }, 1800);
+      }
+      document.addEventListener("mousemove", flashChrome);
+      document.addEventListener("keydown", flashChrome);
+      flashChrome();
+    })();
+  </script>
+</body>
+</html>
