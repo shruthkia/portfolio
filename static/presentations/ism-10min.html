@@ -499,7 +499,8 @@
       opacity: 1;
       pointer-events: auto;
     }
-    .hud button {
+    .hud button,
+    .hud a.dl {
       border: none;
       background: rgba(43, 28, 30, 0.92);
       color: #fff;
@@ -509,6 +510,9 @@
       border-radius: 999px;
       cursor: pointer;
       box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+      text-decoration: none;
+      display: inline-grid;
+      place-items: center;
     }
     .hint {
       position: fixed;
@@ -636,7 +640,7 @@
           <div class="card pink-fill bordered">
             <div class="label">Parallel</div>
             <div class="title">Microchip = identity</div>
-            <div class="desc">Different job after placement—not the thesis</div>
+            <div class="desc">Different job after placement, not the thesis</div>
           </div>
         </div>
         <div class="footer-line">
@@ -815,7 +819,7 @@
         <div class="bullet-list">
           <div class="item">
             <strong>01 · Misreads</strong>
-            <span>Which intake behaviors most often get misread as personality—and how would you correct that?</span>
+            <span>Which intake behaviors most often get misread as personality, and how would you correct that?</span>
           </div>
           <div class="item">
             <strong>02 · Return cases</strong>
@@ -960,6 +964,8 @@
     <button type="button" id="prevBtn" aria-label="Previous slide">Prev</button>
     <button type="button" id="nextBtn" aria-label="Next slide">Next</button>
     <button type="button" id="fullBtn" aria-label="Fullscreen">Full</button>
+    <a class="dl" href="ism-10min.pdf" download="ISM-10min-Helping-Pets.pdf">PDF</a>
+    <a class="dl" href="ism-10min-slideshow.zip" download="ISM-10min-slideshow.zip">ZIP</a>
   </div>
 
   <script>
